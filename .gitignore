@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+.conda/
+rag_env/
+*.dll
+*.pyd
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+
+# Logs
+logs/
+*.log
+
+# Data
+# 示例政策文档为模拟数据，随仓库一起上传，方便他人 clone 后开箱即用
+# （真实/敏感数据如需忽略，可在此按需添加规则）
+data/processed/*
+!data/processed/.gitkeep
+
+# Database
+*.db
+*.sqlite
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 私人备考材料（简历/面试笔记，不上传 GitHub）
+简历_*.md
+增强功能实现详解.md
+启动指南.md
+docs/EVALUATION_RESULT.md
+data/eval/golden_qa_hard.json

@@ -1,0 +1,90 @@
+{
+  "description": "RAG 评估黄金集 - 京津冀政务问答标注样例。用于 scripts/evaluate_rag.py 离线评估检索与生成质量。",
+  "version": "1.0",
+  "items": [
+    {
+      "id": 1,
+      "question": "天津市海河英才计划中，全日制本科学历落户的年龄要求是多少？",
+      "region": "tianjin",
+      "reference_answer": "全日制本科学历人才落户天津，年龄不超过40周岁。",
+      "tags": ["落户", "学历型人才"]
+    },
+    {
+      "id": 2,
+      "question": "天津博士研究生落户有年龄限制吗？",
+      "region": "tianjin",
+      "reference_answer": "博士研究生学历落户天津年龄不限。",
+      "tags": ["落户", "学历型人才"]
+    },
+    {
+      "id": 3,
+      "question": "北京积分落户遵循什么原则？",
+      "region": "beijing",
+      "reference_answer": "遵循合法稳定就业、合法稳定居住、年龄结构合理、综合实力突出的原则。",
+      "tags": ["落户", "积分"]
+    },
+    {
+      "id": 4,
+      "question": "雄才计划把人才分成哪几个层次？",
+      "region": "xiongan",
+      "reference_answer": "雄才计划将人才分为A、B、C、D四类层次，对应差异化支持政策。",
+      "tags": ["人才引进", "分类"]
+    },
+    {
+      "id": 5,
+      "question": "雄才计划A类顶尖人才包括哪些人？",
+      "region": "xiongan",
+      "reference_answer": "A类顶尖人才包括诺贝尔奖获得者，图灵奖、菲尔兹奖获得者，中国科学院院士、中国工程院院士，以及部分国家科学院院士等。",
+      "tags": ["人才引进", "顶尖人才"]
+    },
+    {
+      "id": 6,
+      "question": "石家庄市人才绿卡是做什么用的？",
+      "region": "shijiazhuang",
+      "reference_answer": "人才绿卡为符合条件的人才提供落户、子女入学、医疗、住房等方面的便利服务。",
+      "tags": ["人才引进", "绿卡"]
+    },
+    {
+      "id": 7,
+      "question": "中关村对创业企业有哪些扶持措施？",
+      "region": "beijing",
+      "reference_answer": "中关村为创业企业提供资金补贴、场地支持、税收优惠、融资对接等创业扶持措施。",
+      "tags": ["创业扶持"]
+    },
+    {
+      "id": 8,
+      "question": "天津自贸区在优化营商环境方面有什么举措？",
+      "region": "tianjin",
+      "reference_answer": "天津自贸区通过简化审批流程、推行一网通办、降低市场准入门槛等措施优化营商环境。",
+      "tags": ["营商环境"]
+    },
+    {
+      "id": 9,
+      "question": "雄安新区的户籍管理有什么特点？",
+      "region": "xiongan",
+      "reference_answer": "雄安新区实行相对开放的户籍管理政策，便利符合条件的人才和居民落户。",
+      "tags": ["落户"]
+    },
+    {
+      "id": 10,
+      "question": "石家庄青年创业有哪些支持政策？",
+      "region": "shijiazhuang",
+      "reference_answer": "石家庄为青年创业提供创业担保贷款、创业补贴、孵化基地等支持政策。",
+      "tags": ["创业扶持"]
+    },
+    {
+      "id": 11,
+      "question": "天津资格型人才落户需要满足什么条件？",
+      "region": "tianjin",
+      "reference_answer": "资格型人才落户需具备相应的职业资格或职称等资格条件。",
+      "tags": ["落户", "资格型人才"]
+    },
+    {
+      "id": 12,
+      "question": "北京积分落户管理办法适用于哪些人？",
+      "region": "beijing",
+      "reference_answer": "适用于在京合法稳定就业、合法稳定居住的非北京市户籍常住人员申请北京户籍的积分管理。",
+      "tags": ["落户", "积分"]
+    }
+  ]
+}

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>京津冀政务智能问答 · 高级能力演示</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container { max-width: 980px; margin: 0 auto; }
+
+        .header { text-align: center; color: white; margin-bottom: 24px; }
+        .header h1 { font-size: 2.2em; margin-bottom: 8px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.05em; opacity: 0.92; }
+        .header .badges { margin-top: 12px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .header .badge {
+            background: rgba(255,255,255,0.2); color: white; padding: 4px 12px;
+            border-radius: 20px; font-size: 12px; backdrop-filter: blur(4px);
+        }
+
+        .main-card {
+            background: white; border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 28px; margin-bottom: 20px;
+        }
+
+        .mode-selector {
+            display: flex; gap: 12px; margin-bottom: 24px;
+            border-bottom: 2px solid #f0f0f0; padding-bottom: 16px;
+        }
+        .mode-btn {
+            flex: 1; padding: 12px 16px; border: 2px solid #e0e0e0; background: white;
+            border-radius: 8px; cursor: pointer; font-size: 15px; transition: all 0.25s; font-weight: 500;
+        }
+        .mode-btn:hover { border-color: #667eea; color: #667eea; }
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border-color: transparent;
+        }
+
+        .input-label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; font-size: 14px; }
+        .question-input {
+            width: 100%; padding: 14px; border: 2px solid #e0e0e0; border-radius: 8px;
+            font-size: 15px; transition: border-color 0.3s; font-family: inherit; resize: vertical;
+        }
+        .question-input:focus { outline: none; border-color: #667eea; }
+
+        .region-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+        .region-chip {
+            padding: 8px 16px; border: 2px solid #e0e0e0; border-radius: 20px; cursor: pointer;
+            font-size: 14px; transition: all 0.25s; user-select: none;
+        }
+        .region-chip:hover { border-color: #667eea; }
+        .region-chip.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border-color: transparent;
+        }
+
+        .toggle-row { display: flex; gap: 18px; flex-wrap: wrap; margin: 16px 0; }
+        .toggle { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #444; cursor: pointer; }
+        .toggle input { width: 16px; height: 16px; cursor: pointer; accent-color: #667eea; }
+
+        .submit-btn {
+            width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 8px; font-size: 17px; font-weight: 600;
+            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102,126,234,0.4); }
+        .submit-btn:active { transform: translateY(0); }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .secondary-btn {
+            padding: 10px 16px; background: white; color: #667eea; border: 2px solid #667eea;
+            border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+        }
+        .secondary-btn:hover { background: #f5f3ff; }
+
+        /* 通用结果区 */
+        .answer-box {
+            background: #f8f9fa; padding: 18px; border-radius: 8px; margin-top: 16px;
+            line-height: 1.8; white-space: pre-wrap; box-shadow: inset 0 0 0 1px #eee;
+        }
+        .answer-box h3 { color: #667eea; margin-bottom: 12px; }
+
+        .source-item {
+            padding: 12px; background: #f8f9fa; border-radius: 6px; margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .source-title { font-weight: 600; color: #667eea; margin-bottom: 5px; }
+        .source-meta { font-size: 13px; color: #666; margin-bottom: 8px; }
+        .source-content { font-size: 14px; color: #444; line-height: 1.6; }
+
+        .meta-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+        .pill { font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 500; }
+        .pill.gray { background: #eef0f2; color: #555; }
+        .pill.green { background: #e3f6e8; color: #1c8a3e; }
+        .pill.orange { background: #fff0e0; color: #c2670a; }
+        .pill.blue { background: #e6efff; color: #2c5fd1; }
+        .pill.red { background: #fdeaea; color: #c0392b; }
+
+        /* 对话气泡 */
+        .chat-window {
+            margin-top: 16px; max-height: 460px; overflow-y: auto; padding: 8px;
+            background: #f8f9fa; border-radius: 10px;
+        }
+        .chat-empty { text-align: center; color: #aaa; padding: 50px 20px; font-size: 14px; }
+        .bubble-row { display: flex; margin-bottom: 14px; }
+        .bubble-row.user { justify-content: flex-end; }
+        .bubble {
+            max-width: 78%; padding: 12px 16px; border-radius: 14px; line-height: 1.7;
+            font-size: 15px; white-space: pre-wrap; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .bubble-row.user .bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .bubble-row.assistant .bubble { background: white; color: #333; border-bottom-left-radius: 4px; }
+        .rewrite-note {
+            font-size: 12px; color: #888; margin: 2px 4px 10px; font-style: italic;
+        }
+        .rewrite-note.user-side { text-align: right; }
+        .rewrite-note b { color: #764ba2; font-style: normal; }
+
+        /* Agent 思考过程 */
+        .trace-box { margin-top: 16px; }
+        .trace-title { font-weight: 600; color: #333; margin-bottom: 12px; font-size: 15px; }
+        .trace-step {
+            position: relative; padding: 14px 14px 14px 44px; margin-bottom: 10px;
+            background: white; border-radius: 8px; border: 1px solid #eee;
+        }
+        .trace-step::before {
+            content: attr(data-step); position: absolute; left: 12px; top: 14px;
+            width: 22px; height: 22px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; font-size: 12px; font-weight: 600;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .trace-tool { font-weight: 600; color: #667eea; font-size: 14px; }
+        .trace-args { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px;
+            color: #555; background: #f4f5f7; padding: 6px 10px; border-radius: 5px; margin: 6px 0; overflow-x: auto; }
+        .trace-result { font-size: 13px; color: #1c8a3e; }
+        .trace-connector { width: 2px; height: 10px; background: #ddd; margin-left: 22px; }
+
+        .loading { text-align: center; padding: 30px; color: #667eea; }
+        .loading::after { content: '...'; animation: dots 1.5s steps(4, end) infinite; }
+        @keyframes dots { 0%,20%{content:'.';} 40%{content:'..';} 60%,100%{content:'...';} }
+
+        .error { background: #fee; color: #c33; padding: 14px; border-radius: 8px; border-left: 4px solid #c33; margin-top: 16px; }
+
+        .hint { font-size: 13px; color: #999; margin-top: 10px; line-height: 1.6; }
+        .hint code { background: #f0f0f0; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+
+        .examples { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .example-chip {
+            font-size: 13px; padding: 6px 12px; background: #f0f0f5; border-radius: 16px;
+            cursor: pointer; color: #555; transition: all 0.2s;
+        }
+        .example-chip:hover { background: #e4e2f5; color: #667eea; }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.6em; }
+            .mode-selector { flex-direction: column; }
+            .bubble { max-width: 90%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ 京津冀政务智能问答</h1>
+            <p>RAG 高级能力演示 · 多轮对话 / Agent 智能体 / 两阶段检索</p>
+            <div class="badges">
+                <span class="badge">🔁 重排序</span>
+                <span class="badge">✍️ 查询改写+HyDE</span>
+                <span class="badge">💬 指代消解</span>
+                <span class="badge">🤖 Function Calling</span>
+                <span class="badge">⚡ 语义缓存</span>
+                <span class="badge">🛡️ 幻觉检测</span>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="chat">💬 多轮对话</button>
+                <button class="mode-btn" data-mode="agent">🤖 Agent 智能体</button>
+                <button class="mode-btn" data-mode="advanced">🔍 高级问答</button>
+            </div>
+
+            <!-- ============ 多轮对话 ============ -->
+            <div class="panel" id="panel-chat">
+                <label class="input-label">输入问题（试试先问一地，再用"那XX呢？"追问）</label>
+                <textarea class="question-input" id="chatInput" rows="2"
+                    placeholder="例如：天津本科生怎么落户？"></textarea>
+                <div class="examples">
+                    <span class="example-chip" data-target="chatInput">天津本科生怎么落户？</span>
+                    <span class="example-chip" data-target="chatInput">那雄安呢？</span>
+                    <span class="example-chip" data-target="chatInput">石家庄的人才绿卡有什么用？</span>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:16px;">
+                    <button class="submit-btn" id="chatSendBtn" style="flex:3;">发送</button>
+                    <button class="secondary-btn" id="chatNewBtn" style="flex:1;">🔄 新对话</button>
+                </div>
+                <div class="hint">
+                    会话状态：<span id="sessionLabel">未开始（首条消息将自动创建会话）</span>
+                </div>
+                <div class="chat-window" id="chatWindow">
+                    <div class="chat-empty">还没有对话。发送第一条消息开始 👋<br>
+                        系统会记住上下文，追问中的指代（"那雄安呢"）会被自动补全成完整问题。</div>
+                </div>
+            </div>
+
+            <!-- ============ Agent 智能体 ============ -->
+            <div class="panel" id="panel-agent" style="display:none;">
+                <label class="input-label">输入问题（Agent 会自主选择工具：检索 / 对比 / 统计）</label>
+                <textarea class="question-input" id="agentInput" rows="2"
+                    placeholder="例如：对比北京和雄安的人才引进政策"></textarea>
+                <div class="examples">
+                    <span class="example-chip" data-target="agentInput">天津本科生怎么落户？</span>
+                    <span class="example-chip" data-target="agentInput">对比北京和雄安的人才引进政策</span>
+                    <span class="example-chip" data-target="agentInput">系统里现在有多少篇政策文档？</span>
+                </div>
+                <button class="submit-btn" id="agentSendBtn" style="margin-top:16px;">🚀 运行 Agent</button>
+                <div class="hint">Agent 会展示完整的「思考-工具调用」链路，决策过程可解释。</div>
+                <div id="agentResult"></div>
+            </div>
+
+            <!-- ============ 高级问答 ============ -->
+            <div class="panel" id="panel-advanced" style="display:none;">
+                <label class="input-label">输入问题</label>
+                <textarea class="question-input" id="advInput" rows="2"
+                    placeholder="例如：本科毕业生如何在天津落户？"></textarea>
+                <div class="examples">
+                    <span class="example-chip" data-target="advInput">本科毕业生如何在天津落户？</span>
+                    <span class="example-chip" data-target="advInput">雄才计划把人才分成哪几类？</span>
+                </div>
+
+                <label class="input-label" style="margin-top:16px;">选择地区</label>
+                <div class="region-row" id="advRegions">
+                    <span class="region-chip active" data-region="">不限</span>
+                    <span class="region-chip" data-region="beijing">北京市</span>
+                    <span class="region-chip" data-region="tianjin">天津市</span>
+                    <span class="region-chip" data-region="xiongan">雄安新区</span>
+                    <span class="region-chip" data-region="shijiazhuang">石家庄市</span>
+                </div>
+
+                <div class="toggle-row">
+                    <label class="toggle"><input type="checkbox" id="tgAdvanced" checked> 高级检索（改写+HyDE+重排序）</label>
+                    <label class="toggle"><input type="checkbox" id="tgCache" checked> 语义缓存</label>
+                    <label class="toggle"><input type="checkbox" id="tgGround"> 幻觉检测</label>
+                </div>
+
+                <button class="submit-btn" id="advSendBtn">开始查询</button>
+                <div class="hint">连续问两次相同/相似问题，第二次会命中<b>语义缓存</b>（响应时间骤降）。</div>
+                <div id="advResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        const regionNames = { beijing:'北京市', tianjin:'天津市', xiongan:'雄安新区', shijiazhuang:'石家庄市' };
+
+        // ---------- Tab 切换 ----------
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+                document.getElementById('panel-' + btn.dataset.mode).style.display = 'block';
+            });
+        });
+
+        // ---------- 示例填充 ----------
+        document.querySelectorAll('.example-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.getElementById(chip.dataset.target).value = chip.textContent;
+            });
+        });
+
+        // ---------- 地区选择 ----------
+        document.querySelectorAll('#advRegions .region-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('#advRegions .region-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+            });
+        });
+
+        function esc(s) {
+            return (s ?? '').toString()
+                .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        // ============ 多轮对话 ============
+        let sessionId = null;
+
+        document.getElementById('chatNewBtn').addEventListener('click', () => {
+            sessionId = null;
+            document.getElementById('sessionLabel').textContent = '未开始（首条消息将自动创建会话）';
+            document.getElementById('chatWindow').innerHTML =
+                '<div class="chat-empty">已开启新对话 👋 发送消息开始</div>';
+        });
+
+        document.getElementById('chatSendBtn').addEventListener('click', sendChat);
+        document.getElementById('chatInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter' && e.ctrlKey) sendChat();
+        });
+
+        async function sendChat() {
+            const input = document.getElementById('chatInput');
+            const question = input.value.trim();
+            if (!question) return;
+            const win = document.getElementById('chatWindow');
+            const btn = document.getElementById('chatSendBtn');
+
+            if (win.querySelector('.chat-empty')) win.innerHTML = '';
+
+            // 用户气泡
+            win.insertAdjacentHTML('beforeend',
+                `<div class="bubble-row user"><div class="bubble">${esc(question)}</div></div>`);
+            input.value = '';
+            // 占位
+            const loadingId = 'load-' + Date.now();
+            win.insertAdjacentHTML('beforeend',
+                `<div class="bubble-row assistant" id="${loadingId}"><div class="bubble"><span class="loading" style="padding:0;">思考中</span></div></div>`);
+            win.scrollTop = win.scrollHeight;
+            btn.disabled = true;
+
+            try {
+                const body = { question, top_k: 5, use_advanced: true };
+                if (sessionId) body.session_id = sessionId;
+
+                const res = await fetch(`${API_BASE}/chat/ask`, {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()));
+                const data = await res.json();
+
+                sessionId = data.session_id;
+                document.getElementById('sessionLabel').textContent = sessionId;
+
+                // 指代消解提示（仅当改写结果与原问题不同时显示）
+                let rewriteNote = '';
+                if (data.rewritten_query && data.rewritten_query.trim() !== question.trim()) {
+                    rewriteNote = `<div class="rewrite-note user-side">🔎 指代消解 → <b>${esc(data.rewritten_query)}</b></div>`;
+                }
+
+                const srcCount = (data.sources || []).length;
+                const rerank = (data.sources || []).some(s => s.rerank_score != null);
+                let meta = `<div class="meta-badges">
+                    <span class="pill gray">⏱️ ${data.response_time.toFixed(2)}s</span>
+                    <span class="pill blue">📄 来源 ${srcCount}</span>
+                    ${rerank ? '<span class="pill orange">🔁 已重排序</span>' : ''}
+                </div>`;
+
+                document.getElementById(loadingId).remove();
+                // 改写提示插到用户气泡后
+                if (rewriteNote) {
+                    const rows = win.querySelectorAll('.bubble-row.user');
+                    rows[rows.length-1].insertAdjacentHTML('afterend', rewriteNote);
+                }
+                win.insertAdjacentHTML('beforeend',
+                    `<div class="bubble-row assistant"><div class="bubble">${esc(data.answer)}${meta}</div></div>`);
+                win.scrollTop = win.scrollHeight;
+            } catch (err) {
+                document.getElementById(loadingId)?.remove();
+                win.insertAdjacentHTML('beforeend', `<div class="error">查询失败: ${esc(err.message)}</div>`);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // ============ Agent ============
+        document.getElementById('agentSendBtn').addEventListener('click', async () => {
+            const question = document.getElementById('agentInput').value.trim();
+            if (!question) return;
+            const out = document.getElementById('agentResult');
+            const btn = document.getElementById('agentSendBtn');
+            out.innerHTML = '<div class="loading">Agent 推理中</div>';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE}/agent/ask`, {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ question, max_iterations: 5 })
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()));
+                const data = await res.json();
+
+                let html = '';
+                if (data.trace && data.trace.length) {
+                    html += '<div class="trace-box"><div class="trace-title">🧠 思考过程（工具调用链）</div>';
+                    data.trace.forEach((step, i) => {
+                        html += `<div class="trace-step" data-step="${step.step}">
+                            <div class="trace-tool">🔧 ${esc(step.tool)}</div>
+                            <div class="trace-args">参数: ${esc(JSON.stringify(step.arguments))}</div>
+                            <div class="trace-result">✓ ${esc(step.result_summary)}</div>
+                        </div>`;
+                        if (i < data.trace.length - 1) html += '<div class="trace-connector"></div>';
+                    });
+                    html += '</div>';
+                } else {
+                    html += '<div class="hint">（本次未调用工具，模型直接回答）</div>';
+                }
+
+                html += `<div class="answer-box"><h3>💡 最终回答</h3>${esc(data.answer)}</div>`;
+                html += `<div class="meta-badges">
+                    <span class="pill gray">🔁 推理轮数 ${data.iterations}</span>
+                    <span class="pill blue">🔧 工具调用 ${data.trace.length} 次</span>
+                </div>`;
+                out.innerHTML = html;
+            } catch (err) {
+                out.innerHTML = `<div class="error">查询失败: ${esc(err.message)}</div>`;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // ============ 高级问答 ============
+        document.getElementById('advSendBtn').addEventListener('click', async () => {
+            const question = document.getElementById('advInput').value.trim();
+            if (!question) return;
+            const out = document.getElementById('advResult');
+            const btn = document.getElementById('advSendBtn');
+            const region = document.querySelector('#advRegions .region-chip.active').dataset.region;
+
+            out.innerHTML = '<div class="loading">检索生成中</div>';
+            btn.disabled = true;
+
+            try {
+                const body = {
+                    question, top_k: 5,
+                    use_advanced: document.getElementById('tgAdvanced').checked,
+                    use_cache: document.getElementById('tgCache').checked,
+                    check_groundedness: document.getElementById('tgGround').checked
+                };
+                if (region) body.region = region;
+
+                const res = await fetch(`${API_BASE}/qa/ask`, {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()));
+                const data = await res.json();
+
+                let html = `<div class="answer-box"><h3>📝 回答</h3>${esc(data.answer)}</div>`;
+
+                // 元信息徽章
+                html += '<div class="meta-badges">';
+                html += `<span class="pill gray">⏱️ ${data.response_time.toFixed(2)}s</span>`;
+                if (data.cached) html += '<span class="pill green">⚡ 命中语义缓存</span>';
+                else if (data.retrieval_mode) {
+                    const m = data.retrieval_mode === 'advanced' ? '🔍 高级检索' : '🔍 基础检索';
+                    html += `<span class="pill blue">${m}</span>`;
+                }
+                if (data.groundedness) {
+                    const g = data.groundedness;
+                    const cls = g.grounded ? 'green' : 'red';
+                    const pct = (g.score != null) ? (g.score*100).toFixed(0)+'%' : '';
+                    html += `<span class="pill ${cls}">🛡️ 可信度 ${pct} ${g.grounded?'有据可依':'疑似幻觉'}</span>`;
+                }
+                html += `<span class="pill gray">📄 来源 ${(data.sources||[]).length}</span>`;
+                html += '</div>';
+
+                // 来源
+                if (data.sources && data.sources.length) {
+                    html += '<div style="margin-top:18px;"><div class="source-title" style="margin-bottom:10px;">📚 参考来源</div>';
+                    data.sources.forEach(s => {
+                        const sim = (s.similarity*100).toFixed(1) + '%';
+                        const rr = (s.rerank_score != null) ? ` | 重排序分 ${s.rerank_score.toFixed(3)}` : '';
+                        html += `<div class="source-item">
+                            <div class="source-title">${esc(s.document_title)}</div>
+                            <div class="source-meta">地区: ${esc(s.region_name || regionNames[s.region] || '—')} | 相似度: ${sim}${rr}</div>
+                            <div class="source-content">${esc(s.chunk_content)}</div>
+                        </div>`;
+                    });
+                    html += '</div>';
+                }
+                out.innerHTML = html;
+            } catch (err) {
+                out.innerHTML = `<div class="error">查询失败: ${esc(err.message)}</div>`;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

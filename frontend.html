@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>京津冀政务文档智能问答系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px 24px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .mode-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .question-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .region-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .region-option {
+            position: relative;
+        }
+
+        .region-option input[type="checkbox"],
+        .region-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .region-option label {
+            display: block;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .region-option input:checked + label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .region-option label:hover {
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .answer-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .sources-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .sources-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .source-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .source-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .source-meta {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .source-content {
+            font-size: 14px;
+            color: #444;
+            line-height: 1.6;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #c33;
+        }
+
+        .region-answer {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .region-answer h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+            font-size: 13px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .mode-selector {
+                flex-direction: column;
+            }
+
+            .region-selector {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ 京津冀政务文档智能问答</h1>
+            <p>基于 RAG 技术的政策智能检索与对比分析平台</p>
+        </div>
+
+        <div class="main-card">
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="single">单地区问答</button>
+                <button class="mode-btn" data-mode="compare">跨地区对比</button>
+            </div>
+
+            <div class="input-section">
+                <label class="input-label">请输入您的问题</label>
+                <textarea
+                    class="question-input"
+                    id="questionInput"
+                    rows="3"
+                    placeholder="例如：本科毕业生如何在天津落户？"
+                ></textarea>
+            </div>
+
+            <div class="input-section">
+                <label class="input-label" id="regionLabel">选择地区</label>
+                <div class="region-selector" id="regionSelector">
+                    <div class="region-option">
+                        <input type="radio" name="region" id="beijing" value="beijing" checked>
+                        <label for="beijing">北京市</label>
+                    </div>
+                    <div class="region-option">
+                        <input type="radio" name="region" id="tianjin" value="tianjin">
+                        <label for="tianjin">天津市</label>
+                    </div>
+                    <div class="region-option">
+                        <input type="radio" name="region" id="xiongan" value="xiongan">
+                        <label for="xiongan">雄安新区</label>
+                    </div>
+                    <div class="region-option">
+                        <input type="radio" name="region" id="shijiazhuang" value="shijiazhuang">
+                        <label for="shijiazhuang">石家庄市</label>
+                    </div>
+                </div>
+            </div>
+
+            <button class="submit-btn" id="submitBtn">开始查询</button>
+
+            <div class="result-section" id="resultSection">
+                <div id="resultContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let currentMode = 'single';
+
+        const regionNames = {
+            'beijing': '北京市',
+            'tianjin': '天津市',
+            'xiongan': '雄安新区',
+            'shijiazhuang': '石家庄市'
+        };
+
+        // 模式切换
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMode = btn.dataset.mode;
+                updateRegionSelector();
+            });
+        });
+
+        function updateRegionSelector() {
+            const selector = document.getElementById('regionSelector');
+            const label = document.getElementById('regionLabel');
+
+            if (currentMode === 'single') {
+                label.textContent = '选择地区';
+                selector.innerHTML = `
+                    <div class="region-option">
+                        <input type="radio" name="region" id="beijing" value="beijing" checked>
+                        <label for="beijing">北京市</label>
+                    </div>
+                    <div class="region-option">
+                        <input type="radio" name="region" id="tianjin" value="tianjin">
+                        <label for="tianjin">天津市</label>
+                    </div>
+                    <div class="region-option">
+                        <input type="radio" name="region" id="xiongan" value="xiongan">
+                        <label for="xiongan">雄安新区</label>
+                    </div>
+                    <div class="region-option">
+                        <input type="radio" name="region" id="shijiazhuang" value="shijiazhuang">
+                        <label for="shijiazhuang">石家庄市</label>
+                    </div>
+                `;
+            } else {
+                label.textContent = '选择对比地区（可多选）';
+                selector.innerHTML = `
+                    <div class="region-option">
+                        <input type="checkbox" name="regions" id="beijing-check" value="beijing" checked>
+                        <label for="beijing-check">北京市</label>
+                    </div>
+                    <div class="region-option">
+                        <input type="checkbox" name="regions" id="tianjin-check" value="tianjin" checked>
+                        <label for="tianjin-check">天津市</label>
+                    </div>
+                    <div class="region-option">
+                        <input type="checkbox" name="regions" id="xiongan-check" value="xiongan">
+                        <label for="xiongan-check">雄安新区</label>
+                    </div>
+                    <div class="region-option">
+                        <input type="checkbox" name="regions" id="shijiazhuang-check" value="shijiazhuang">
+                        <label for="shijiazhuang-check">石家庄市</label>
+                    </div>
+                `;
+            }
+        }
+
+        // 提交查询
+        document.getElementById('submitBtn').addEventListener('click', async () => {
+            const question = document.getElementById('questionInput').value.trim();
+            if (!question) {
+                alert('请输入问题');
+                return;
+            }
+
+            const resultSection = document.getElementById('resultSection');
+            const resultContent = document.getElementById('resultContent');
+            const submitBtn = document.getElementById('submitBtn');
+
+            resultSection.classList.add('show');
+            resultContent.innerHTML = '<div class="loading">正在查询中</div>';
+            submitBtn.disabled = true;
+
+            try {
+                if (currentMode === 'single') {
+                    await handleSingleQuery(question);
+                } else {
+                    await handleCompareQuery(question);
+                }
+            } catch (error) {
+                resultContent.innerHTML = `<div class="error">查询失败: ${error.message}</div>`;
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        async function handleSingleQuery(question) {
+            const region = document.querySelector('input[name="region"]:checked').value;
+
+            const response = await fetch(`${API_BASE}/qa/ask`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question, region, top_k: 5 })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+            displaySingleResult(data);
+        }
+
+        async function handleCompareQuery(question) {
+            const regions = Array.from(document.querySelectorAll('input[name="regions"]:checked'))
+                .map(input => input.value);
+
+            if (regions.length < 2) {
+                alert('请至少选择两个地区进行对比');
+                return;
+            }
+
+            const response = await fetch(`${API_BASE}/qa/compare`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question, regions, top_k: 3 })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+            displayCompareResult(data);
+        }
+
+        function displaySingleResult(data) {
+            const resultContent = document.getElementById('resultContent');
+
+            let html = `
+                <div class="answer-box">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">📝 回答</h3>
+                    ${data.answer}
+                </div>
+            `;
+
+            if (data.sources && data.sources.length > 0) {
+                html += `
+                    <div class="sources-box">
+                        <div class="sources-title">📚 参考来源</div>
+                        ${data.sources.map(source => `
+                            <div class="source-item">
+                                <div class="source-title">${source.title}</div>
+                                <div class="source-meta">
+                                    地区: ${regionNames[source.region] || source.region} |
+                                    分类: ${source.category} |
+                                    相似度: ${(source.similarity * 100).toFixed(1)}%
+                                </div>
+                                <div class="source-content">${source.content}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            html += `<div class="stats">
+                <span>⏱️ 响应时间: ${data.response_time.toFixed(2)}s</span>
+                <span>📄 检索文档: ${data.sources.length} 条</span>
+            </div>`;
+
+            resultContent.innerHTML = html;
+        }
+
+        function displayCompareResult(data) {
+            const resultContent = document.getElementById('resultContent');
+
+            let html = `
+                <div class="answer-box">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">📊 对比分析</h3>
+                    ${data.answer}
+                </div>
+            `;
+
+            if (data.region_results && data.region_results.length > 0) {
+                data.region_results.forEach(regionData => {
+                    if (regionData.sources && regionData.sources.length > 0) {
+                        html += `
+                            <div class="region-answer">
+                                <h3>${regionNames[regionData.region] || regionData.region}</h3>
+                                ${regionData.sources.map(source => `
+                                    <div class="source-item">
+                                        <div class="source-title">${source.title}</div>
+                                        <div class="source-meta">
+                                            分类: ${source.category} |
+                                            相似度: ${(source.similarity * 100).toFixed(1)}%
+                                        </div>
+                                        <div class="source-content">${source.content}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+                });
+            }
+
+            html += `<div class="stats">
+                <span>⏱️ 响应时间: ${data.response_time.toFixed(2)}s</span>
+                <span>🌏 对比地区: ${data.regions.length} 个</span>
+            </div>`;
+
+            resultContent.innerHTML = html;
+        }
+
+        // 回车提交
+        document.getElementById('questionInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                document.getElementById('submitBtn').click();
+            }
+        });
+    </script>
+</body>
+</html>
